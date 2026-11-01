@@ -1,7 +1,7 @@
 import sqlite3
 
-def show_statistics():
-    conn=sqlite3.connect("faultlab.db")
+def show_statistics(db_path="faultlab.db"):
+    conn=sqlite3.connect(db_path)
     cur=conn.cursor()
     cur.execute("""
     SELECT 

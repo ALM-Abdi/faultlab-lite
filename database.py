@@ -2,8 +2,8 @@ import sqlite3
 
 
 
-def save_result(url, status_code, response_time, error_type=None):
-    conn=sqlite3.connect("faultlab.db")
+def save_result(url, status_code, response_time, error_type=None, db_path="faultlab.db"):
+    conn=sqlite3.connect(db_path)
     print("Database connected seccessfully")
     cur=conn.cursor()
     cur.execute('''
