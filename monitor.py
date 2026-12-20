@@ -1,7 +1,7 @@
 import urllib.request
 import urllib.error
 import time
-from database import save_result
+from database import *
 from history import show_statistics
 def monitor_api(url):
     try:
@@ -67,6 +67,7 @@ if __name__ == "__main__":
     "https://httpbin.org/status/404",
     "https://gitlllhub.com"
     ]
+    initialize_database()
     for url in urls:
         print("------------------------")
         result = monitor_api(url)

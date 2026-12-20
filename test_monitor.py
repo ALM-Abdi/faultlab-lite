@@ -3,8 +3,7 @@ from monitor import check_status, monitor_api
 import pytest
 import urllib.error
 import sqlite3
-import pytest
-from database import save_result
+from database import *
 from history import show_statistics
 
 def test_success_status():
@@ -69,8 +68,13 @@ def test_monitor_url_timeout():
         result = monitor_api("https://example.com")
         assert result[3]=="TIMEOUT"
 
-def test_save_result(tmp_path):
+@pytest.fixture
+def test_db(tmp_path):
     test_db = tmp_path / "test_faultlab.db"
+    initialize_database(test_db)
+    return test_db
+
+def test_save_result(test_db):
     save_result("https://github.com", 200, 54.02, db_path=test_db)
     conn=sqlite3.connect(test_db)
     cur=conn.cursor()
@@ -79,8 +83,7 @@ def test_save_result(tmp_path):
     conn.close()
     assert row == ("https://github.com", 200, 54.02)
 
-def test_save_network_error(tmp_path):
-    test_db = tmp_path / "test_faultlab.db"
+def test_save_network_error(test_db):
     save_result(
     "https://example.invalid",
     None,
@@ -95,8 +98,7 @@ def test_save_network_error(tmp_path):
     conn.close()
     assert row == ("https://example.invalid", None, "NETWORK_ERROR")
 
-def test_save_timeout(tmp_path):
-    test_db = tmp_path / "test_faultlab.db"
+def test_save_timeout(test_db):
     save_result(
     "https://example.com",
     None,
@@ -111,9 +113,7 @@ def test_save_timeout(tmp_path):
     conn.close()
     assert row[0] == "TIMEOUT"
 
-def test_show_statistics(tmp_path, capsys):
-    test_db = tmp_path / "test_faultlab.db"
-
+def test_show_statistics(test_db, capsys):
     save_result("https://github.com", 200, 50.0, db_path=test_db)
 
     show_statistics(db_path=test_db)
@@ -121,4 +121,4 @@ def test_show_statistics(tmp_path, capsys):
     assert "Success rate:  100.0 %" in captured.out
     assert "Checks:  1" in captured.out
     assert "https://github.com" in captured.out
-    
+
